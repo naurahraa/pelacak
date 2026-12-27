@@ -1,0 +1,141 @@
+import { useRef, useState } from 'react'
+import { Trash, WifiOff } from 'lucide-react'
+import { HARI_KERJA, SISTEM_KERJA, STATUS, labelSistemKerja, labelStatus, rupiah } from '../lib/aturan.js'
+import { dataDari, isianDari, isianKosong, periksa } from '../lib/isian.js'
+import { useLayarKecil } from '../lib/layar.js'
+import { useData } from '../konteks/Data.jsx'
+import { AreaTeks, Centang, IsianTeks, Kolom, PilihanPil } from './Isian.jsx'
+import { IsianTanggal } from './IsianTanggal.jsx'
+import { Dropdown } from './Dropdown.jsx'
+import { Jendela } from './Jendela.jsx'
+import { Banner } from './Tanda.jsx'
+import { Tombol } from './Tombol.jsx'
+
+const hanyaAngka = (teks) => teks.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
+
+// Kolom angka dengan centang "Belum tahu" di sebelahnya
+function IsianAngka({ label, contoh, nilai, tampil, salah, belumTahu, saatUbah, saatBelumTahu }) {
+  const [diketik, setDiketik] = useState(false)
+  return (
+    <div className="isian-angka">
+      <IsianTeks
+        label={label} salah={salah} inputMode="numeric" placeholder={contoh} autoComplete="off" disabled={belumTahu}
+        value={belumTahu ? 'Belum tahu' : nilai === '' || diketik ? nilai : tampil(nilai)}
+        onFocus={() => setDiketik(true)} onBlur={() => setDiketik(false)} onChange={(e) => saatUbah(hanyaAngka(e.target.value))}
+      />
+      <Centang label="Belum tahu" dicentang={belumTahu} saatUbah={saatBelumTahu} />
+    </div>
+  )
+}
+
+const PILIHAN_SISTEM = [...SISTEM_KERJA, { id: null, label: 'Belum tahu' }]
+
+// Dipakai untuk menambah (lamaran kosong) dan mengubah lamaran
+export function FormLamaran({ lamaran, saatTutup, saatTersimpan, saatHapus }) {
+  const { tambah, ubah } = useData()
+  const kecil = useLayarKecil()
+  const [awal] = useState(() => (lamaran ? isianDari(lamaran) : isianKosong()))
+  const [isian, setIsian] = useState(awal)
+  const [salah, setSalah] = useState({})
+  const [keadaan, setKeadaan] = useState('isi') // isi | menyimpan | gagal
+  const form = useRef(null)
+  const banner = useRef(null)
+  const menyimpan = keadaan === 'menyimpan'
+  const berubah = JSON.stringify(isian) !== JSON.stringify(awal)
+
+  const atur = (kolom) => (nilai) => {
+    setIsian((i) => ({ ...i, [kolom]: nilai }))
+    setSalah((s) => (s[kolom] ? { ...s, [kolom]: undefined } : s))
+  }
+  const ketik = (kolom) => (e) => atur(kolom)(e.target.value)
+
+  async function simpan(e) {
+    e.preventDefault()
+    if (menyimpan) return
+    const temuan = periksa(isian)
+    setSalah(temuan)
+    if (Object.keys(temuan).length) {
+      requestAnimationFrame(() => form.current?.querySelector('[aria-invalid="true"]')?.focus())
+      return
+    }
+    setKeadaan('menyimpan')
+    try {
+      const data = dataDari(isian)
+      const hasil = lamaran ? await ubah(lamaran, data) : await tambah(data)
+      saatTersimpan(hasil, !lamaran)
+    } catch {
+      setKeadaan('gagal')
+      requestAnimationFrame(() => banner.current?.scrollIntoView({ block: 'center' }))
+    }
+  }
+
+  const pesanGagal = keadaan === 'gagal' && (
+    <div ref={banner}>
+      <Banner rupa="bahaya" ikon={WifiOff} judul="Belum tersimpan" role="alert">Cek koneksi internetmu, lalu coba lagi. Isianmu masih ada.</Banner>
+    </div>
+  )
+  const tombolSimpan = (
+    <Tombol type="submit" lebar={kecil} sibuk={menyimpan}>{menyimpan ? 'Menyimpan' : lamaran ? 'Simpan perubahan' : 'Simpan lamaran'}</Tombol>
+  )
+  const tombolHapus = lamaran && (
+    <Tombol jenis="bahaya-polos" lebar={kecil} ikon={Trash} disabled={menyimpan} onClick={saatHapus}>Hapus lamaran</Tombol>
+  )
+
+  return (
+    <Jendela judul={lamaran ? 'Ubah lamaran' : 'Tambah lamaran'} kembali={kecil ? 'Batal' : undefined} className="jendela--form" saatTutup={saatTutup} bolehTutup={!berubah && !menyimpan}>
+      <form className="form" onSubmit={simpan} noValidate>
+        <div className="form__isi" ref={form} inert={menyimpan}>
+          {!kecil && pesanGagal}
+          <div className="form__baris">
+            <IsianTeks label="Perusahaan (wajib)" placeholder="Nama perusahaan" maxLength={120} autoComplete="off" data-fokus={kecil ? undefined : true} value={isian.perusahaan} onChange={ketik('perusahaan')} salah={salah.perusahaan} />
+            <IsianTeks label="Posisi (wajib)" placeholder="Contoh: UI/UX Intern" maxLength={120} autoComplete="off" value={isian.posisi} onChange={ketik('posisi')} salah={salah.posisi} />
+          </div>
+          {kecil ? (
+            <Kolom label="Status (wajib)">
+              <Dropdown rupa="isian" label="Status" pilihan={STATUS} nilai={isian.status} tampil={labelStatus(isian.status)} saatPilih={atur('status')} />
+            </Kolom>
+          ) : <PilihanPil label="Status (wajib)" pilihan={STATUS} nilai={isian.status} saatUbah={atur('status')} />}
+          {kecil ? <div className="form__pembuka"><h3>Info tambahan</h3><p>Boleh diisi nanti.</p></div> : <h3>Info tambahan, boleh diisi nanti</h3>}
+          <div className="form__baris">
+            <IsianTeks label="Link lowongan" type="url" inputMode="url" placeholder="https://" maxLength={2000} autoComplete="off" value={isian.link} onChange={ketik('link')} salah={salah.link} />
+            <IsianTanggal label="Tanggal kirim" nilai={isian.tanggal_kirim} saatUbah={atur('tanggal_kirim')} />
+          </div>
+          <div className="form__baris">
+            <IsianAngka
+              label="Uang saku per bulan" contoh="Rp" nilai={isian.uang_saku} tampil={rupiah} salah={salah.uang_saku}
+              belumTahu={isian.uangBelumTahu} saatUbah={atur('uang_saku')} saatBelumTahu={atur('uangBelumTahu')}
+            />
+            <IsianAngka
+              label="Durasi" contoh="Jumlah bulan" nilai={isian.durasi} tampil={(n) => `${n} bulan`} salah={salah.durasi}
+              belumTahu={isian.durasiBelumTahu} saatUbah={atur('durasi')} saatBelumTahu={atur('durasiBelumTahu')}
+            />
+          </div>
+          <div className="form__baris">
+            <Kolom label="Sistem kerja">
+              <Dropdown
+                rupa="isian" label="Sistem kerja" pilihan={PILIHAN_SISTEM} nilai={isian.sistemDipilih ? isian.sistem_kerja : undefined} kosong={!isian.sistemDipilih}
+                tampil={isian.sistemDipilih ? labelSistemKerja(isian.sistem_kerja) ?? 'Belum tahu' : 'Pilih sistem kerja'}
+                saatPilih={(id) => setIsian((i) => ({ ...i, sistem_kerja: id, sistemDipilih: true }))}
+              />
+            </Kolom>
+            <PilihanPil label="Hari masuk" pilihan={HARI_KERJA} nilai={isian.hari_masuk} saatUbah={atur('hari_masuk')} banyak rata />
+          </div>
+          <div className="form__baris">
+            <IsianTanggal label="Tanggal follow-up" nilai={isian.tanggal_follow_up} saatUbah={atur('tanggal_follow_up')} keterangan="Kosongkan biar otomatis 7 hari setelah dikirim." />
+            <AreaTeks label="Catatan" placeholder="Tulis catatan" maxLength={5000} value={isian.catatan} onChange={ketik('catatan')} />
+          </div>
+        </div>
+        {kecil ? (
+          <footer className="form__tombol">{pesanGagal}{tombolSimpan}{tombolHapus}</footer>
+        ) : (
+          <footer className="form__tombol">
+            {tombolHapus}
+            <span className="pemisah" />
+            <Tombol jenis="muda" disabled={menyimpan} onClick={saatTutup}>Batal</Tombol>
+            {tombolSimpan}
+          </footer>
+        )}
+      </form>
+    </Jendela>
+  )
+}

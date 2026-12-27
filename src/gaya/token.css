@@ -1,0 +1,54 @@
+/* Warna, teks, dan bayangan. Namanya sama dengan variabel dan style di Figma. */
+:root {
+  --primary-50: #f0f8ff; --primary-100: #dceeff; --primary-200: #b9ddff; --primary-300: #85c4ff; --primary-400: #40a4ff;
+  --primary-500: #1489f5; --primary-600: #0073e6; --primary-700: #005bb8; --primary-800: #074a91; --primary-900: #0a3b70; --primary-950: #06243f;
+  --neutral-50: #f4f7f9; --neutral-100: #ebf1f4; --neutral-200: #dae5eb; --neutral-300: #c3d4de; --neutral-400: #aabecf;
+  --neutral-700: #6a7b98; --neutral-800: #58667b; --neutral-900: #4b5564;
+  --success: #0b7a4b; --success-light: #e6f7ef;
+  --warning: #a15c00; --warning-light: #fff3dc;
+  --danger: #d32f2f; --danger-light: #fdeded; --danger-dark: #a82222;
+  --white: #ffffff;
+
+  --headline-large: 600 32px/40px Poppins, sans-serif;
+  --headline-medium: 600 24px/36px Poppins, sans-serif;
+  --headline-small: 600 20px/32px Poppins, sans-serif;
+  --title-medium: 600 16px/24px Poppins, sans-serif;
+  --label-large: 500 16px/24px Poppins, sans-serif;
+  --label-medium: 500 14px/20px Poppins, sans-serif;
+  --body-large: 400 16px/24px Poppins, sans-serif;
+  --body-medium: 400 14px/20px Poppins, sans-serif;
+
+  --shadow-small: 0 2px 8px rgb(6 36 63 / 8%);
+  --shadow-medium: 0 8px 24px rgb(6 36 63 / 12%);
+  --shadow-large: 0 16px 48px rgb(6 36 63 / 16%);
+  --focus-ring: 0 0 0 2px var(--white), 0 0 0 4px var(--primary-600);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--white); color: var(--primary-950); font: var(--body-large); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, fieldset, legend, table { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button { border: 0; padding: 0; background: none; cursor: pointer; text-align: inherit; }
+a { color: inherit; text-decoration: none; }
+svg { flex: none; display: block; }
+h1 { font: var(--headline-large); text-wrap: balance; }
+:focus { outline: none; }
+:focus-visible { box-shadow: var(--focus-ring); border-radius: 8px; }
+/* Mode kontras tinggi menghapus box-shadow, jadi pakai outline */
+@media (forced-colors: active) { :focus-visible { outline: 2px solid; } }
+
+.judul-kecil { font: var(--title-medium); display: block; }
+.teks-kecil { font: var(--body-medium); display: block; color: var(--neutral-900); }
+.redup { color: var(--neutral-800); }
+.merek { font: var(--headline-small); color: var(--primary-600); }
+.hanya-pembaca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.putar { animation: putar 0.9s linear infinite; }
+@keyframes putar { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .putar { animation: putar 2.4s linear infinite !important; }
+}
