@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 import { Trash, WifiOff } from 'lucide-react'
 import { HARI_KERJA, SISTEM_KERJA, STATUS, labelSistemKerja, labelStatus, rupiah } from '../lib/aturan.js'
 import { dataDari, isianDari, isianKosong, periksa } from '../lib/isian.js'
@@ -28,6 +29,26 @@ function IsianAngka({ label, contoh, nilai, tampil, salah, belumTahu, saatUbah, 
   )
 }
 
+// Isian yang belum disimpan dititipkan di tab ini, supaya tidak hilang kalau halamannya dimuat ulang.
+// Titipannya dihapus begitu form ditutup atau disimpan.
+function useIsian(awal) {
+  const kunci = `pelacak-isian-${useLocation().key}`
+  const [isian, setIsian] = useState(() => {
+    try {
+      return { ...awal, ...JSON.parse(sessionStorage.getItem(kunci)) }
+    } catch {
+      return awal
+    }
+  })
+  useEffect(() => {
+    try { sessionStorage.setItem(kunci, JSON.stringify(isian)) } catch { /* penyimpanan browser dimatikan */ }
+  }, [kunci, isian])
+  useEffect(() => () => {
+    try { sessionStorage.removeItem(kunci) } catch { /* penyimpanan browser dimatikan */ }
+  }, [kunci])
+  return [isian, setIsian]
+}
+
 const PILIHAN_SISTEM = [...SISTEM_KERJA, { id: null, label: 'Belum tahu' }]
 
 // Dipakai untuk menambah (lamaran kosong) dan mengubah lamaran
@@ -35,7 +56,7 @@ export function FormLamaran({ lamaran, saatTutup, saatTersimpan, saatHapus }) {
   const { tambah, ubah } = useData()
   const kecil = useLayarKecil()
   const [awal] = useState(() => (lamaran ? isianDari(lamaran) : isianKosong()))
-  const [isian, setIsian] = useState(awal)
+  const [isian, setIsian] = useIsian(awal)
   const [salah, setSalah] = useState({})
   const [keadaan, setKeadaan] = useState('isi') // isi | menyimpan | gagal
   const form = useRef(null)

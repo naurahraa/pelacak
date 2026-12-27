@@ -135,6 +135,10 @@ button.menu__item:focus-visible { border-radius: 12px; }
 .kosong__teks p { color: var(--neutral-900); }
 .balok { display: block; max-width: 100%; background: var(--neutral-100); animation: denyut 1.4s ease-in-out infinite alternate; }
 @keyframes denyut { to { opacity: 0.55; } }
+/* Skeleton baru muncul kalau memuatnya lebih dari 0,4 detik, supaya tidak berkedip */
+.tunda { animation: tunda 1ms 0.4s both; }
+@keyframes tunda { from { visibility: hidden; } to { visibility: visible; } }
+.skeleton-judul { display: grid; gap: 15px; padding: 4px 0 3px; margin-bottom: 32px; }
 .skeleton-baris, .skeleton-kartu { border: 1px solid var(--neutral-200); background: var(--white); }
 .skeleton-baris { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; }
 .skeleton-baris > div, .skeleton-kartu__atas > div { display: grid; gap: 8px; }

@@ -4,7 +4,7 @@ import { perluFollowUp, ringkasanTanggal, tanggalFollowUp, teksTelat } from '../
 import { tanggalPanjang, tanggalPendek } from '../lib/tanggal.js'
 import { useLayarKecil } from '../lib/layar.js'
 import { useData } from '../konteks/Data.jsx'
-import { PesanKosong, SkeletonBaris } from '../komponen/PesanKosong.jsx'
+import { PesanKosong, SkeletonBaris, SkeletonJudul } from '../komponen/PesanKosong.jsx'
 import { Tanda } from '../komponen/Tanda.jsx'
 import { Tombol } from '../komponen/Tombol.jsx'
 import { useJudul } from './judul.js'
@@ -67,8 +67,8 @@ export function Beranda() {
 
   if (keadaan === 'memuat') {
     return (
-      <div className="beranda" aria-busy="true">
-        <header className="beranda__judul"><h1>Perlu diurus hari ini</h1><p>{tanggalPanjang(hariIni)}</p></header>
+      <div className="beranda tunda" aria-busy="true">
+        <SkeletonJudul />
         <div className="beranda__kolom">
           <section className="perlu"><h2>Perlu follow-up</h2><SkeletonBaris tinggi={102} /><SkeletonBaris tinggi={102} /></section>
           <section className="berikutnya"><h2>Berikutnya</h2><SkeletonBaris tinggi={70} /><SkeletonBaris tinggi={70} /></section>

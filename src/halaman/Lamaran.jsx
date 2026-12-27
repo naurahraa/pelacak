@@ -42,7 +42,7 @@ export function Lamaran() {
   const gantiFilter = (baru) => pindah(`${jalur}/lamaran${baru === 'semua' ? '' : `?status=${baru}`}`)
 
   let isiDaftar
-  if (keadaan === 'memuat') isiDaftar = <div className="daftar__kartu" aria-busy="true">{[1, 2, 3, 4, 5].map((n) => <SkeletonKartu key={n} />)}</div>
+  if (keadaan === 'memuat') isiDaftar = <div className="daftar__kartu tunda" aria-busy="true">{[1, 2, 3, 4, 5].map((n) => <SkeletonKartu key={n} />)}</div>
   else if (keadaan === 'gagal') {
     isiDaftar = (
       <PesanKosong ikon={WifiOff} judul="Lamaran belum bisa dimuat" keterangan="Cek koneksi internetmu, lalu coba lagi. Datamu tetap aman.">
@@ -87,7 +87,7 @@ export function Lamaran() {
       <section className="daftar" aria-label="Daftar lamaran">
         {kecil && <h1>Lamaran</h1>}
         {(keadaan === 'memuat' || (keadaan === 'siap' && lamaran.length > 0)) && (
-          <div><Dropdown label="Status" tampil={PILIHAN_FILTER.find((p) => p.id === filter).label} pilihan={PILIHAN_FILTER} nilai={filter} aktif={filter !== 'semua'} saatPilih={gantiFilter} /></div>
+          <div className={keadaan === 'memuat' ? 'tunda' : undefined}><Dropdown label="Status" tampil={PILIHAN_FILTER.find((p) => p.id === filter).label} pilihan={PILIHAN_FILTER} nilai={filter} aktif={filter !== 'semua'} saatPilih={gantiFilter} /></div>
         )}
         {isiDaftar}
       </section>

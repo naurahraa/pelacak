@@ -26,7 +26,7 @@ html:has(dialog[open]), html:has(.menu-mobile) { overflow: hidden; }
   .beranda, .daftar, .halaman-detail { width: 100%; max-width: 640px; margin-inline: auto; padding: 24px 20px 100px; }
   .tempat-pesan { bottom: 20px; }
 
-  .beranda__judul { margin-bottom: 16px; }
+  .beranda__judul, .skeleton-judul { margin-bottom: 16px; }
   .beranda__kolom, .beranda__kolom--beres { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .perlu { gap: 8px; padding: 12px; border-radius: 20px; }
   .perlu ul, .berikutnya ul, .berikutnya { gap: 8px; }

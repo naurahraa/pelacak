@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 
 const KonteksSesi = createContext(null)
@@ -30,30 +30,30 @@ export function PenyediaSesi({ children }) {
       } else if (kejadian === 'SIGNED_OUT' && pernahMasuk.current && !keluarSendiri.current) {
         setSesiHabis(true)
       }
-      setSesi(baru)
+      // Supabase mengecek ulang login tiap tab dibuka lagi. Selama orangnya sama, jangan dianggap
+      // login baru, supaya halaman dan isian form tidak dimuat ulang.
+      setSesi((lama) => (lama && baru && lama.user.id === baru.user.id ? lama : baru))
     })
     return () => data.subscription.unsubscribe()
   }, [])
 
+  const keluar = useCallback(async () => {
+    keluarSendiri.current = true
+    setSengajaKeluar(true)
+    await supabase.auth.signOut({ scope: 'local' })
+    setSesi(null)
+    keluarSendiri.current = false
+  }, [])
+
+  const tandaiSesiHabis = useCallback(async () => {
+    await supabase.auth.signOut({ scope: 'local' })
+    setSesiHabis(true)
+    setSesi(null)
+  }, [])
+
   const nilai = useMemo(
-    () => ({
-      sesi,
-      sesiHabis,
-      sengajaKeluar,
-      async keluar() {
-        keluarSendiri.current = true
-        setSengajaKeluar(true)
-        await supabase.auth.signOut({ scope: 'local' })
-        setSesi(null)
-        keluarSendiri.current = false
-      },
-      async tandaiSesiHabis() {
-        await supabase.auth.signOut({ scope: 'local' })
-        setSesiHabis(true)
-        setSesi(null)
-      },
-    }),
-    [sesi, sesiHabis, sengajaKeluar],
+    () => ({ sesi, sesiHabis, sengajaKeluar, keluar, tandaiSesiHabis }),
+    [sesi, sesiHabis, sengajaKeluar, keluar, tandaiSesiHabis],
   )
 
   return <KonteksSesi.Provider value={nilai}>{children}</KonteksSesi.Provider>
