@@ -29,7 +29,3 @@ Lalu buka alamat yang muncul, biasanya http://localhost:5173. Untuk mengetes atu
 - Login dan data memakai Supabase. Aturan di database membuat tiap orang hanya bisa membuka lamarannya sendiri.
 - Kunci di `.env` adalah kunci publik yang memang dipakai di browser. Secret key dan password database tidak boleh ditaruh di sini.
 - Coba tanpa akun (`/contoh`) memakai data contoh di browser. Tidak ada yang dikirim ke Supabase.
-
-## Cara dibuat
-
-Masalah, arah desain, pengujian, dan keputusan perbaikan oleh Ainsley. Desain dan kode dibuat dengan bantuan AI.
