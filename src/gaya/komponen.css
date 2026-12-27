@@ -16,6 +16,9 @@
 .tombol--sibuk.tombol--bahaya:hover { background: var(--danger); }
 .tombol:disabled { background: var(--neutral-100); color: var(--neutral-400); cursor: not-allowed; }
 .tombol:focus-visible, .tombol-ikon:focus-visible { border-radius: 40px; }
+/* Area klik 44 px, tapi yang kelihatan cuma tulisannya */
+.tautan { display: inline-block; padding: 10px 4px; color: var(--primary-600); font: var(--label-large); text-underline-offset: 4px; }
+.tautan:hover { color: var(--primary-700); text-decoration: underline; }
 .tombol-ikon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 32px; color: var(--primary-600); flex: none; }
 .tombol-ikon:hover { background: var(--neutral-50); }
 

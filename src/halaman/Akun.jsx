@@ -8,7 +8,7 @@ import { TempatPesan, usePesan } from '../konteks/Pesan.jsx'
 import { IsianPassword, IsianTeks } from '../komponen/Isian.jsx'
 import { PanelMasuk } from '../komponen/PanelMasuk.jsx'
 import { Banner } from '../komponen/Tanda.jsx'
-import { Tombol } from '../komponen/Tombol.jsx'
+import { Tautan, Tombol } from '../komponen/Tombol.jsx'
 import { useJudul } from './judul.js'
 
 const MINIMAL = 8
@@ -129,14 +129,14 @@ export function Masuk() {
       bawah={
         <>
           <Tombol jenis="muda" lebar ke="/contoh">Coba tanpa akun</Tombol>
-          <p className="pindah">Belum punya akun? <Tombol jenis="polos" ke="/daftar">Daftar</Tombol></p>
+          <p className="pindah">Belum punya akun? <Tautan ke="/daftar">Daftar</Tautan></p>
         </>
       }
     >
       <form ref={f.form} onSubmit={f.saatKirim} noValidate>
         <IsianTeks label="Email" type="email" name="email" autoComplete="email" placeholder="nama@email.com" value={f.isian.email} onChange={f.ketik('email')} salah={f.salah.email} tandai={f.salah.keduanya} />
         <IsianPassword label="Password" name="password" autoComplete="current-password" placeholder="Password kamu" value={f.isian.password} onChange={f.ketik('password')} salah={f.salah.password} />
-        <Tombol jenis="polos" className="lupa" ke="/lupa-password" state={{ email: f.isian.email.trim() }}>Lupa password?</Tombol>
+        <Tautan className="lupa" ke="/lupa-password" state={{ email: f.isian.email.trim() }}>Lupa password?</Tautan>
         <Tombol type="submit" lebar sibuk={f.sibuk}>{f.sibuk ? 'Sedang masuk' : 'Masuk'}</Tombol>
       </form>
     </HalamanAkun>
@@ -172,7 +172,7 @@ export function Daftar() {
     <HalamanAkun
       judul="Buat akun" keterangan="Lamaranmu tersimpan di akun dan bisa dibuka dari perangkat lain."
       banner={<TampilBanner jenis={f.banner} />}
-      bawah={<p className="pindah">Sudah punya akun? <Tombol jenis="polos" ke="/masuk">Masuk</Tombol></p>}
+      bawah={<p className="pindah">Sudah punya akun? <Tautan ke="/masuk">Masuk</Tautan></p>}
     >
       <form ref={f.form} onSubmit={f.saatKirim} noValidate>
         <IsianTeks label="Email" type="email" name="email" autoComplete="email" placeholder="nama@email.com" value={f.isian.email} onChange={f.ketik('email')} salah={f.salah.email} />
@@ -183,7 +183,7 @@ export function Daftar() {
   )
 }
 
-const KembaliKeMasuk = () => <p className="pindah"><Tombol jenis="polos" ke="/masuk">Kembali ke Masuk</Tombol></p>
+const KembaliKeMasuk = () => <p className="pindah"><Tautan ke="/masuk">Kembali ke Masuk</Tautan></p>
 
 // Hitung mundur sebelum link boleh dikirim lagi
 function useJeda() {
@@ -224,9 +224,9 @@ export function LupaPassword() {
     return (
       <HalamanAkun
         judul="Cek email kamu" banner={<TampilBanner jenis={f.banner} />} bawah={<KembaliKeMasuk />}
-        keterangan={<>Kalau <b>{tujuan}</b> terdaftar, <span className="utuh">link-nya</span> sudah dikirim. Cek folder spam juga.</>}
+        keterangan={<>Kalau <b>{tujuan}</b> terdaftar, <span className="utuh">link-nya</span> sudah dikirim. Cek folder spam juga. Pelacak masih versi awal, jadi emailnya bisa saja nggak sampai.</>}
       >
-        <Tombol lebar sibuk={f.sibuk} disabled={sisa > 0} onClick={f.saatKirim}>
+        <Tombol jenis="muda" lebar sibuk={f.sibuk} disabled={sisa > 0} onClick={f.saatKirim}>
           {f.sibuk ? 'Mengirim' : sisa > 0 ? `Kirim ulang dalam ${sisa} detik` : 'Kirim ulang'}
         </Tombol>
       </HalamanAkun>

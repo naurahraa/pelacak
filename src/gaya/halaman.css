@@ -6,9 +6,9 @@
 .akun-form header h1 { margin-bottom: 8px; }
 .akun-form header p { color: var(--neutral-900); }
 .akun-form form { display: grid; gap: 20px; }
-.akun-form .lupa { justify-self: end; }
+.akun-form .lupa { justify-self: end; margin: -10px -4px; }
 .akun-form header b { font-weight: 500; overflow-wrap: anywhere; }
-.pindah { display: flex; align-items: center; justify-content: center; color: var(--neutral-900); }
+.pindah { display: flex; gap: 2px; align-items: center; justify-content: center; color: var(--neutral-900); }
 .panel-masuk { position: sticky; top: 24px; display: grid; place-items: center; height: calc(100dvh - 48px); min-height: 520px; margin: 24px 24px 24px 0; padding: 24px; border-radius: 24px; background: var(--primary-700); color: var(--white); }
 .panel-masuk > div { width: 100%; max-width: 480px; }
 .panel-masuk h2 { margin-bottom: 40px; font: var(--headline-large); }

@@ -105,7 +105,7 @@ export function KonfirmasiHapusAkun({ email, saatTutup, saatTerhapus }) {
   return (
     <Jendela judul="Hapus akun ini?" className="jendela--hapus" saatTutup={saatTutup} bolehTutup={!sibuk} tombolTutup={false} role="alertdialog">
       <p>
-        Akun <b>{email}</b>{lamaran.length > 0 ? ` dan ${lamaran.length} lamaran di dalamnya` : ''} dihapus selamanya dan nggak bisa dikembalikan.
+        Akun <b>{email}</b>{lamaran.length > 0 ? ` dan ${lamaran.length} lamaran di dalamnya` : ''} dihapus selamanya dan nggak bisa dikembalikan. Kamu tetap bisa daftar lagi pakai email ini.
       </p>
       {keadaan === 'gagal' && <Gagal judul="Akun belum terhapus" />}
       <footer>

@@ -14,6 +14,11 @@ export function Tombol({ jenis = 'utama', ikon: Ikon, sibuk = false, lebar = fal
   return <button type="button" className={`${kelas} ${sibuk ? 'tombol--sibuk' : ''}`} aria-disabled={sibuk || undefined} {...sisa}>{isi}</button>
 }
 
+// Link ke halaman lain di dalam teks atau form. Bukan tombol, jadi tanpa kotak: waktu di-hover cuma muncul garis bawah.
+export function Tautan({ ke, className = '', ...sisa }) {
+  return <Link to={ke} className={`tautan ${className}`} {...sisa} />
+}
+
 export function TombolIkon({ ikon: Ikon, label, className = '', ...sisa }) {
   return (
     <button type="button" className={`tombol-ikon ${className}`} aria-label={label} title={label} {...sisa}>
