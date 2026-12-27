@@ -1,5 +1,6 @@
 // Mengubah data lamaran menjadi isian form, dan sebaliknya.
 import { masihMenunggu } from './aturan.js'
+import { tanggalPendek } from './tanggal.js'
 
 // Lamaran baru langsung bertanggal hari ini, supaya jadwal follow-up-nya pasti jalan
 export function isianKosong(hariIni) {
@@ -57,6 +58,9 @@ export function periksa(isian) {
   if (!isian.uangBelumTahu && isian.uang_saku.length > 9) salah.uang_saku = 'Angkanya terlalu besar.'
   if (!isian.durasiBelumTahu && isian.durasi && (Number(isian.durasi) < 1 || Number(isian.durasi) > 60)) {
     salah.durasi = 'Isi 1 sampai 60 bulan.'
+  }
+  if (isian.tanggal_kirim && isian.tanggal_follow_up && isian.tanggal_follow_up < isian.tanggal_kirim) {
+    salah.tanggal_follow_up = `Nggak boleh sebelum tanggal kirim, ${tanggalPendek(isian.tanggal_kirim)}.`
   }
   return salah
 }

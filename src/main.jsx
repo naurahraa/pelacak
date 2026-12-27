@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router'
+import { createBrowserRouter, RouterProvider } from 'react-router'
 import '@fontsource/poppins/latin-400.css'
 import '@fontsource/poppins/latin-500.css'
 import '@fontsource/poppins/latin-600.css'
@@ -12,14 +12,15 @@ import { PenyediaPesan } from './konteks/Pesan.jsx'
 import { PenyediaSesi } from './konteks/Sesi.jsx'
 import { App } from './App.jsx'
 
+// Halamannya tetap diatur di App.jsx. Router ini dipakai supaya form bisa menahan tombol kembali.
+const router = createBrowserRouter([{ path: '*', element: <App /> }])
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
-      <PenyediaSesi>
-        <PenyediaPesan>
-          <App />
-        </PenyediaPesan>
-      </PenyediaSesi>
-    </BrowserRouter>
+    <PenyediaSesi>
+      <PenyediaPesan>
+        <RouterProvider router={router} />
+      </PenyediaPesan>
+    </PenyediaSesi>
   </StrictMode>,
 )

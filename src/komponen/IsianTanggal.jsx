@@ -7,7 +7,8 @@ import { Tombol, TombolIkon } from './Tombol.jsx'
 
 const NAMA_HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
 
-export function IsianTanggal({ label, nilai, saatUbah, keterangan }) {
+// mulai: tanggal sebelum ini tidak bisa dipilih
+export function IsianTanggal({ label, nilai, saatUbah, keterangan, salah, mulai }) {
   const [terbuka, setTerbuka] = useState(false)
   const tombol = useRef(null)
   const id = useId()
@@ -18,10 +19,10 @@ export function IsianTanggal({ label, nilai, saatUbah, keterangan }) {
   const pilih = (tanggal) => { saatUbah(tanggal); tutup() }
 
   return (
-    <Kolom label={label} keterangan={keterangan} untuk={id} idKeterangan={`${id}-k`}>
+    <Kolom label={label} salah={salah} keterangan={keterangan} untuk={id} idKeterangan={`${id}-k`}>
       <button
         ref={tombol} id={id} type="button" className={`isian isian--pilih ${nilai ? '' : 'isian--kosong'} ${terbuka ? 'terbuka' : ''}`}
-        aria-haspopup="dialog" aria-expanded={terbuka} aria-describedby={keterangan ? `${id}-k` : undefined}
+        aria-haspopup="dialog" aria-expanded={terbuka} data-salah={salah ? true : undefined} aria-describedby={salah || keterangan ? `${id}-k` : undefined}
         aria-label={`${label}: ${nilai ? tanggalLengkap(nilai) : 'Pilih tanggal'}`}
         onClick={() => setTerbuka(!terbuka)}
       >
@@ -30,16 +31,17 @@ export function IsianTanggal({ label, nilai, saatUbah, keterangan }) {
       </button>
       {terbuka && (
         <Melayang jangkar={tombol} saatTutup={tutup} className="kalender" role="dialog" aria-label={label}>
-          <Kalender nilai={nilai} saatPilih={pilih} />
+          <Kalender nilai={nilai} saatPilih={pilih} mulai={mulai} />
         </Melayang>
       )}
     </Kolom>
   )
 }
 
-function Kalender({ nilai, saatPilih }) {
+function Kalender({ nilai, saatPilih, mulai }) {
   const hariIni = tanggalHariIni()
-  const [fokus, setFokus] = useState(nilai ?? hariIni)
+  const terlaluAwal = (h) => Boolean(mulai) && h < mulai
+  const [fokus, setFokus] = useState(nilai ?? (terlaluAwal(hariIni) ? mulai : hariIni))
   const [pindahFokus, setPindahFokus] = useState(true)
   const kotak = useRef(null)
 
@@ -74,7 +76,8 @@ function Kalender({ nilai, saatPilih }) {
                   <button
                     type="button" tabIndex={h === fokus ? 0 : -1} aria-label={tanggalPanjang(h)}
                     aria-pressed={h === nilai} aria-current={h === hariIni ? 'date' : undefined}
-                    className={h.slice(0, 7) === fokus.slice(0, 7) ? '' : 'luar'} onClick={() => saatPilih(h)}
+                    aria-disabled={terlaluAwal(h) || undefined}
+                    className={h.slice(0, 7) === fokus.slice(0, 7) ? '' : 'luar'} onClick={() => { if (!terlaluAwal(h)) saatPilih(h) }}
                   >
                     {Number(h.slice(8))}
                   </button>

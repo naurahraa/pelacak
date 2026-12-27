@@ -48,6 +48,7 @@ h1 { font: var(--headline-large); text-wrap: balance; }
 .merek--tautan { display: inline-block; margin: -6px -12px; padding: 6px 12px; border-radius: 12px; }
 .merek--tautan:hover { color: var(--primary-700); }
 .merek--tautan:focus-visible { border-radius: 12px; }
+.utuh { white-space: nowrap; }
 .hanya-pembaca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .putar { animation: putar 0.9s linear infinite; }

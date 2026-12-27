@@ -23,7 +23,7 @@ function BarisRingkas({ lamaran: l, jenis, children }) {
 }
 
 function BarisFollowUp({ lamaran: l }) {
-  const { hariIni, jalur, sudahFollowUp } = useData()
+  const { hariIni, jalur, terkunci, sudahFollowUp } = useData()
   const kecil = useLayarKecil()
   if (kecil) return <BarisRingkas lamaran={l} jenis="follow-up">{teksTelat(l, hariIni)}</BarisRingkas>
   return (
@@ -34,7 +34,7 @@ function BarisFollowUp({ lamaran: l }) {
         <span className="teks-kecil redup">{ringkasanTanggal(l)}</span>
       </Link>
       <Tanda jenis="follow-up">{teksTelat(l, hariIni)}</Tanda>
-      <Tombol ikon={Check} aria-label={`Sudah follow-up ${l.perusahaan}`} onClick={() => sudahFollowUp(l)}>Sudah follow-up</Tombol>
+      <Tombol ikon={Check} aria-label={`Sudah follow-up ${l.perusahaan}`} aria-disabled={terkunci || undefined} onClick={() => sudahFollowUp(l)}>Sudah follow-up</Tombol>
     </li>
   )
 }

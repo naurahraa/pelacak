@@ -5,7 +5,7 @@ import { PenyediaData, useData } from './konteks/Data.jsx'
 import { usePesan } from './konteks/Pesan.jsx'
 import { useSesi } from './konteks/Sesi.jsx'
 import { Kerangka } from './komponen/Kerangka.jsx'
-import { Daftar, Masuk } from './halaman/Akun.jsx'
+import { Daftar, LupaPassword, Masuk, PasswordBaru } from './halaman/Akun.jsx'
 import { Beranda } from './halaman/Beranda.jsx'
 import { HariKuliah } from './halaman/HariKuliah.jsx'
 import { Lamaran } from './halaman/Lamaran.jsx'
@@ -32,7 +32,11 @@ function KerangkaAkun() {
     await keluar()
     tampilkan('Kamu sudah keluar')
   }
-  return <Kerangka email={sesi.user.email} saatKeluar={saatKeluar} />
+  const saatAkunTerhapus = async () => {
+    await keluar()
+    tampilkan('Akun sudah dihapus')
+  }
+  return <Kerangka email={sesi.user.email} saatKeluar={saatKeluar} saatAkunTerhapus={saatAkunTerhapus} />
 }
 
 // Coba tanpa akun: data contoh, tidak ada yang dikirim ke Supabase
@@ -49,6 +53,8 @@ export function App() {
     <Routes>
       <Route path="/masuk" element={<Masuk />} />
       <Route path="/daftar" element={<Daftar />} />
+      <Route path="/lupa-password" element={<LupaPassword />} />
+      <Route path="/password-baru" element={<PasswordBaru />} />
       <Route path="/contoh" element={<ModeContoh />}>
         <Route index element={<Beranda />} />
         <Route path="lamaran" element={<Lamaran />} />

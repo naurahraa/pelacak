@@ -79,6 +79,7 @@ fieldset.kolom .kolom__label { margin-bottom: 8px; }
 .menu__item--terpilih { background: var(--primary-50); color: var(--primary-700); font: var(--label-large); }
 .menu__item--terpilih.menu__item--sorot { background: var(--primary-100); }
 button.menu__item:focus-visible { border-radius: 12px; }
+.menu__item--bahaya { color: var(--danger); }
 .menu__item .lucide-log-out { color: var(--neutral-900); }
 .menu__akun { padding: 12px; font: var(--body-medium); color: var(--neutral-800); overflow-wrap: anywhere; }
 .kalender { width: 334px; padding: 12px; }
@@ -92,6 +93,7 @@ button.menu__item:focus-visible { border-radius: 12px; }
 .kalender td button.luar { color: var(--neutral-800); }
 .kalender td button[aria-current] { border-color: var(--primary-600); color: var(--primary-700); font: var(--label-large); }
 .kalender td button[aria-pressed='true'] { background: var(--primary-600); border-color: var(--primary-600); color: var(--white); }
+.kalender td button[aria-disabled] { background: none; color: var(--neutral-400); cursor: not-allowed; }
 .kalender td button:focus-visible { border-radius: 22px; }
 
 /* Chip, tanda, banner */
@@ -163,6 +165,7 @@ button.menu__item:focus-visible { border-radius: 12px; }
 .jendela--hapus { width: 480px; }
 .jendela--hapus .jendela__isi { padding: 32px; gap: 16px; }
 .jendela--hapus .jendela__kepala { min-height: 0; }
+.jendela--hapus b { font-weight: 500; overflow-wrap: anywhere; }
 .jendela--form { width: 760px; }
 .jendela--form .jendela__isi { padding: 24px 0 0; gap: 0; }
 .jendela--form .jendela__kepala { padding: 0 32px; }

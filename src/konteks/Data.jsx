@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { SesiHabis } from '../lib/gudang.js'
 import { JARAK_FOLLOW_UP, urutkan } from '../lib/aturan.js'
 import { tambahHari, tanggalHariIni, tanggalPendek } from '../lib/tanggal.js'
@@ -19,6 +19,23 @@ function useHariIni() {
   return hariIni
 }
 
+// Setelah satu follow-up dicatat, tombol sejenis dikunci sebentar. Kartu di bawahnya naik ke posisi yang sama,
+// jadi klik kedua dari klik dobel bisa kena lamaran lain.
+const LAMA_KUNCI = 700
+
+function useKunciSebentar() {
+  const [terkunci, setTerkunci] = useState(false)
+  const kunci = useRef(null)
+  useEffect(() => () => clearTimeout(kunci.current), [])
+  const sekali = useCallback((lakukan) => {
+    if (kunci.current) return
+    kunci.current = setTimeout(() => { kunci.current = null; setTerkunci(false) }, LAMA_KUNCI)
+    setTerkunci(true)
+    return lakukan()
+  }, [])
+  return [terkunci, sekali]
+}
+
 // jalur: awalan alamat, '' untuk akun asli dan '/contoh' untuk Coba tanpa akun
 export function PenyediaData({ gudang, jalur, contoh = false, saatSesiHabis, children }) {
   const [keadaan, setKeadaan] = useState('memuat') // memuat | siap | gagal
@@ -27,6 +44,7 @@ export function PenyediaData({ gudang, jalur, contoh = false, saatSesiHabis, chi
   const [terhapus, setTerhapus] = useState([]) // id yang dihapus selama tab ini terbuka
   const hariIni = useHariIni()
   const tampilkan = usePesan()
+  const [terkunci, sekali] = useKunciSebentar()
 
   const cekSesi = useCallback((galat) => {
     if (galat instanceof SesiHabis) saatSesiHabis?.()
@@ -88,19 +106,20 @@ export function PenyediaData({ gudang, jalur, contoh = false, saatSesiHabis, chi
       },
       sudahFollowUp(l) {
         const berikutnya = tambahHari(tanggalHariIni(), JARAK_FOLLOW_UP)
-        return ubahCepat(
+        return sekali(() => ubahCepat(
           l,
           { tanggal_follow_up: berikutnya, jumlah_follow_up: l.jumlah_follow_up + 1 },
           `Dicatat, berikutnya ${tanggalPendek(berikutnya)}`,
-        )
+        ))
       },
-      tandaiTidakLanjut: (l) => ubahCepat(l, { status: 'tidak_lanjut' }, 'Ditandai Tidak lanjut'),
+      tandaiTidakLanjut: (l) => sekali(() => ubahCepat(l, { status: 'tidak_lanjut' }, 'Ditandai Tidak lanjut')),
+      hapusAkun: () => gudang.hapusAkun().catch(cekSesi),
     }
-  }, [gudang, cekSesi, tampilkan])
+  }, [gudang, cekSesi, tampilkan, sekali])
 
   const nilai = useMemo(
-    () => ({ keadaan, lamaran: urutkan(lamaran, hariIni), hariKuliah, terhapus, hariIni, jalur, contoh, muat, ...aksi }),
-    [keadaan, lamaran, hariKuliah, terhapus, hariIni, jalur, contoh, muat, aksi],
+    () => ({ keadaan, lamaran: urutkan(lamaran, hariIni), hariKuliah, terhapus, hariIni, jalur, contoh, terkunci, muat, ...aksi }),
+    [keadaan, lamaran, hariKuliah, terhapus, hariIni, jalur, contoh, terkunci, muat, aksi],
   )
   return <KonteksData.Provider value={nilai}>{children}</KonteksData.Provider>
 }

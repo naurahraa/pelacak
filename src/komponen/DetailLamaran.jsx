@@ -43,7 +43,7 @@ function BannerDetail({ lamaran: l }) {
 const Baris = ({ label, children }) => <div className="baris-info"><dt>{label}</dt><dd>{children}</dd></div>
 
 export function DetailLamaran({ lamaran: l, saatUbah }) {
-  const { hariIni, sudahFollowUp, tandaiTidakLanjut } = useData()
+  const { hariIni, terkunci, sudahFollowUp, tandaiTidakLanjut } = useData()
   const kecil = useLayarKecil()
   const perlu = perluFollowUp(l, hariIni)
   const tawarkan = tawarkanTidakLanjut(l, hariIni)
@@ -51,9 +51,9 @@ export function DetailLamaran({ lamaran: l, saatUbah }) {
   const followUp = tanggalFollowUp(l)
 
   const tombolUbah = <Tombol jenis="muda" ikon={Pencil} onClick={saatUbah}>Ubah</Tombol>
-  const tombolTidakLanjut = tawarkan && <Tombol jenis="muda" onClick={() => tandaiTidakLanjut(l)}>Tidak lanjut</Tombol>
+  const tombolTidakLanjut = tawarkan && <Tombol jenis="muda" aria-disabled={terkunci || undefined} onClick={() => tandaiTidakLanjut(l)}>Tidak lanjut</Tombol>
   const tombolFollowUp = masihMenunggu(l) && (
-    <Tombol jenis={perlu ? 'utama' : 'muda'} ikon={Check} onClick={() => sudahFollowUp(l)}>Sudah follow-up</Tombol>
+    <Tombol jenis={perlu ? 'utama' : 'muda'} ikon={Check} aria-disabled={terkunci || undefined} onClick={() => sudahFollowUp(l)}>Sudah follow-up</Tombol>
   )
   const judul = (
     <div className="detail__judul">

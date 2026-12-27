@@ -32,6 +32,7 @@ export function gudangOnline() {
     ubah: (id, isi) => jalankan(supabase.from('lamaran').update(isi).eq('id', id).select(KOLOM).single()),
     hapus: (id) => jalankan(supabase.from('lamaran').delete().eq('id', id)),
     simpanHariKuliah: (hari) => jalankan(supabase.from('profil').upsert({ hari_kuliah: hari }, { onConflict: 'user_id' })),
+    hapusAkun: () => jalankan(supabase.rpc('hapus_akun')),
   }
 }
 

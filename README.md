@@ -17,7 +17,7 @@ Lalu buka alamat yang muncul, biasanya http://localhost:5173. Untuk mengetes atu
 
 | Folder | Isi |
 | --- | --- |
-| `src/halaman` | Satu file per halaman: masuk dan daftar, Beranda, Lamaran, hari kuliah, halaman nggak ketemu |
+| `src/halaman` | Satu file per halaman: akun (masuk, daftar, lupa password), Beranda, Lamaran, hari kuliah, halaman nggak ketemu |
 | `src/komponen` | Komponen yang sama dengan di Figma: tombol, kolom isian, kartu, form, kalender |
 | `src/konteks` | Data yang dipakai banyak halaman: status login, daftar lamaran, pesan singkat |
 | `src/lib` | Aturan Pelacak, tanggal, dan sambungan ke Supabase |
@@ -29,3 +29,5 @@ Lalu buka alamat yang muncul, biasanya http://localhost:5173. Untuk mengetes atu
 - Login dan data memakai Supabase. Aturan di database membuat tiap orang hanya bisa membuka lamarannya sendiri.
 - Kunci di `.env` adalah kunci publik yang memang dipakai di browser. Secret key dan password database tidak boleh ditaruh di sini.
 - Coba tanpa akun (`/contoh`) memakai data contoh di browser. Tidak ada yang dikirim ke Supabase.
+- Hapus akun ada di menu akun. Email, hari kuliah, dan semua lamarannya ikut terhapus.
+- Lupa password memakai email bawaan Supabase, yang hanya terkirim ke anggota tim project. Supaya berlaku untuk semua orang, pasang layanan email sendiri di Supabase.

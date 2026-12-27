@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import * as a from '../src/lib/aturan.js'
 import * as t from '../src/lib/tanggal.js'
 import { dataDari, gantiStatus, isianDari, isianKosong, periksa, rapikanLink } from '../src/lib/isian.js'
+import { bacaLinkEmail } from '../src/lib/linkEmail.js'
 import { lamaranContoh } from '../src/lib/dataContoh.js'
 
 const HARI_INI = '2026-12-26'
@@ -91,6 +92,22 @@ test('isian form', () => {
   assert.equal(dataDari({ ...isi, uang_saku: '50', uangBelumTahu: true }).uang_saku, null)
   const { id, dibuat_pada, jumlah_follow_up, ...data } = rasi
   assert.deepEqual(dataDari(isianDari(rasi)), data)
+})
+
+test('tanggal follow-up tidak boleh sebelum tanggal kirim', () => {
+  const isi = { ...isianKosong(HARI_INI), perusahaan: 'A', posisi: 'B', tanggal_kirim: '2026-12-25' }
+  assert.equal(periksa({ ...isi, tanggal_follow_up: '2026-12-10' }).tanggal_follow_up, 'Nggak boleh sebelum tanggal kirim, 25 Des.')
+  for (const tanggal_follow_up of ['2026-12-25', '2027-01-02', null]) assert.deepEqual(periksa({ ...isi, tanggal_follow_up }), {})
+  assert.deepEqual(periksa({ ...isi, tanggal_kirim: null, tanggal_follow_up: '2026-12-10' }), {})
+})
+
+test('link ganti password dari email', () => {
+  const baca = (hash, search = '') => bacaLinkEmail({ hash, search })
+  assert.equal(baca('#access_token=abc&refresh_token=x&type=recovery'), 'ganti')
+  assert.equal(baca('#error=access_denied&error_code=otp_expired&error_description=x'), 'kedaluwarsa')
+  assert.equal(baca('', '?error_code=otp_expired'), 'kedaluwarsa')
+  assert.equal(baca('#access_token=abc&type=signup'), null)
+  assert.equal(baca('', '?status=dikirim'), null)
 })
 
 test('tanggal kirim otomatis mengikuti status', () => {

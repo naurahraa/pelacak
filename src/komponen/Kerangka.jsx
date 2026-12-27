@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router'
-import { Briefcase, GraduationCap, House, Info, LogOut, Menu, Plus, X } from 'lucide-react'
+import { Briefcase, GraduationCap, House, Info, LogOut, Menu, Plus, UserX, X } from 'lucide-react'
 import { HARI_KERJA } from '../lib/aturan.js'
 import { useLayarKecil } from '../lib/layar.js'
 import { useData } from '../konteks/Data.jsx'
 import { TempatPesan, usePesan } from '../konteks/Pesan.jsx'
 import { FormLamaran } from './FormLamaran.jsx'
-import { JendelaHariKuliah, KonfirmasiHapus } from './JendelaKecil.jsx'
+import { JendelaHariKuliah, KonfirmasiHapus, KonfirmasiHapusAkun } from './JendelaKecil.jsx'
 import { Melayang } from './Melayang.jsx'
 import { Tombol, TombolIkon } from './Tombol.jsx'
 
@@ -43,7 +43,7 @@ function TombolHariKuliah({ saatKlik }) {
   )
 }
 
-function MenuAkun({ email, saatKeluar }) {
+function MenuAkun({ email, saatKeluar, saatHapusAkun }) {
   const { contoh } = useData()
   const [terbuka, setTerbuka] = useState(false)
   const tombol = useRef(null)
@@ -62,13 +62,18 @@ function MenuAkun({ email, saatKeluar }) {
           <button type="button" role="menuitem" className="menu__item" autoFocus onClick={saatKeluar}>
             <LogOut aria-hidden />{contoh ? 'Keluar dari contoh' : 'Keluar'}
           </button>
+          {!contoh && (
+            <button type="button" role="menuitem" className="menu__item menu__item--bahaya" onClick={() => { setTerbuka(false); saatHapusAkun() }}>
+              <UserX aria-hidden />Hapus akun
+            </button>
+          )}
         </Melayang>
       )}
     </>
   )
 }
 
-function KepalaDesktop({ email, saatKeluar, saatTambah, saatHariKuliah }) {
+function KepalaDesktop({ email, saatKeluar, saatHapusAkun, saatTambah, saatHariKuliah }) {
   const { jalur, keadaan } = useData()
   const { pathname } = useLocation()
   return (
@@ -81,13 +86,13 @@ function KepalaDesktop({ email, saatKeluar, saatTambah, saatHariKuliah }) {
       <header className="top-bar">
         <p className="top-bar__judul">{pathname.startsWith(`${jalur}/lamaran`) ? 'Lamaran' : 'Beranda'}</p>
         <Tombol jenis="muda" ikon={Plus} disabled={keadaan !== 'siap'} onClick={saatTambah}>Tambah lamaran</Tombol>
-        <MenuAkun email={email} saatKeluar={saatKeluar} />
+        <MenuAkun email={email} saatKeluar={saatKeluar} saatHapusAkun={saatHapusAkun} />
       </header>
     </>
   )
 }
 
-function KepalaMobile({ email, saatKeluar, saatTambah, saatHariKuliah }) {
+function KepalaMobile({ email, saatKeluar, saatHapusAkun, saatTambah, saatHariKuliah }) {
   const { contoh, keadaan } = useData()
   const { key } = useLocation()
   const [terbuka, setTerbuka] = useState(false)
@@ -119,6 +124,9 @@ function KepalaMobile({ email, saatKeluar, saatTambah, saatHariKuliah }) {
             <div className="menu-mobile__akun">
               <p>{email}</p>
               <button type="button" className="sidebar__item" onClick={saatKeluar}><LogOut aria-hidden />{contoh ? 'Keluar dari contoh' : 'Keluar'}</button>
+              {!contoh && (
+                <button type="button" className="sidebar__item sidebar__item--bahaya" onClick={() => { setTerbuka(false); saatHapusAkun() }}><UserX aria-hidden />Hapus akun</button>
+              )}
             </div>
           </div>
         </>
@@ -147,7 +155,7 @@ function useIngatGulungan() {
 
 // Kerangka halaman setelah masuk: navigasi, isi, dan jendela form.
 // Jendela yang terbuka dicatat di riwayat browser, jadi tombol kembali menutup jendelanya dulu.
-export function Kerangka({ email, saatKeluar }) {
+export function Kerangka({ email, saatKeluar, saatAkunTerhapus }) {
   const { jalur, contoh, keadaan, lamaran } = useData()
   const tampilkan = usePesan()
   const pindah = useNavigate()
@@ -160,7 +168,7 @@ export function Kerangka({ email, saatKeluar }) {
   const tutup = useCallback(() => pindah(-1), [pindah])
   const buka = useMemo(() => {
     const ke = (jendela, id) => () => pindah(alamat, { state: { jendela, id } })
-    return { tambah: ke('tambah'), hariKuliah: ke('hari'), ubah: (l) => ke('ubah', l.id)() }
+    return { tambah: ke('tambah'), hariKuliah: ke('hari'), hapusAkun: ke('hapus-akun'), ubah: (l) => ke('ubah', l.id)() }
   }, [pindah, alamat])
 
   useIngatGulungan()
@@ -179,7 +187,7 @@ export function Kerangka({ email, saatKeluar }) {
   const Kepala = kecil ? KepalaMobile : KepalaDesktop
   return (
     <div className="kerangka">
-      <Kepala email={email} saatKeluar={saatKeluar} saatTambah={buka.tambah} saatHariKuliah={buka.hariKuliah} />
+      <Kepala email={email} saatKeluar={saatKeluar} saatHapusAkun={buka.hapusAkun} saatTambah={buka.tambah} saatHariKuliah={buka.hariKuliah} />
       {contoh && (
         <aside className="bar-contoh" aria-label="Mode contoh">
           <Info aria-hidden />
@@ -198,6 +206,7 @@ export function Kerangka({ email, saatKeluar }) {
       )}
       {jendela === 'hapus' && pilihan && <KonfirmasiHapus lamaran={pilihan} saatTutup={tutup} saatTerhapus={saatTerhapus} />}
       {jendela === 'hari' && <JendelaHariKuliah saatTutup={tutup} />}
+      {jendela === 'hapus-akun' && !contoh && <KonfirmasiHapusAkun email={email} saatTutup={tutup} saatTerhapus={saatAkunTerhapus} />}
     </div>
   )
 }
