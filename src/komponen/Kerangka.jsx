@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { Briefcase, GraduationCap, House, Info, LogOut, Menu, Plus, X } from 'lucide-react'
 import { HARI_KERJA } from '../lib/aturan.js'
 import { useLayarKecil } from '../lib/layar.js'
@@ -14,6 +14,12 @@ function ringkasHari(hari) {
   if (!hari?.length) return 'Belum ada'
   if (hari.length > 2) return `${hari.length} hari`
   return HARI_KERJA.filter((h) => hari.includes(h.id)).map((h) => h.pendek).join(', ')
+}
+
+// Nama Pelacak di kiri atas, kembali ke Beranda
+function Merek() {
+  const { jalur } = useData()
+  return <Link to={jalur || '/'} className="merek merek--tautan" aria-label="Pelacak, ke Beranda">Pelacak</Link>
 }
 
 // Isi navigasi yang sama untuk sidebar desktop dan menu mobile
@@ -68,7 +74,7 @@ function KepalaDesktop({ email, saatKeluar, saatTambah, saatHariKuliah }) {
   return (
     <>
       <aside className="sidebar">
-        <p className="merek">Pelacak</p>
+        <Merek />
         <nav aria-label="Navigasi utama"><TautanHalaman /></nav>
         <TombolHariKuliah saatKlik={saatHariKuliah} />
       </aside>
@@ -101,7 +107,7 @@ function KepalaMobile({ email, saatKeluar, saatTambah, saatHariKuliah }) {
 
   return (
     <header className="navbar" ref={tombol}>
-      <p className="merek">Pelacak</p>
+      <Merek />
       <Tombol jenis="muda" ikon={Plus} aria-label="Tambah lamaran" disabled={keadaan !== 'siap'} onClick={saatTambah}>Tambah</Tombol>
       <TombolIkon ikon={terbuka ? X : Menu} label={terbuka ? 'Tutup menu' : 'Buka menu'} aria-expanded={terbuka} onClick={() => setTerbuka(!terbuka)} />
       {terbuka && (

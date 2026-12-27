@@ -1,8 +1,11 @@
 // Mengubah data lamaran menjadi isian form, dan sebaliknya.
+import { masihMenunggu } from './aturan.js'
 
-export function isianKosong() {
+// Lamaran baru langsung bertanggal hari ini, supaya jadwal follow-up-nya pasti jalan
+export function isianKosong(hariIni) {
   return {
-    perusahaan: '', posisi: '', status: 'dikirim', link: '', tanggal_kirim: null,
+    perusahaan: '', posisi: '', status: 'dikirim', link: '',
+    tanggal_kirim: hariIni, tanggalOtomatis: true,
     uang_saku: '', uangBelumTahu: false, durasi: '', durasiBelumTahu: false,
     sistem_kerja: null, sistemDipilih: false, hari_masuk: [], tanggal_follow_up: null, catatan: '',
   }
@@ -11,12 +14,22 @@ export function isianKosong() {
 export function isianDari(l) {
   return {
     perusahaan: l.perusahaan, posisi: l.posisi, status: l.status, link: l.link_lowongan ?? '',
-    tanggal_kirim: l.tanggal_kirim,
+    tanggal_kirim: l.tanggal_kirim, tanggalOtomatis: false,
     uang_saku: l.uang_saku === null ? '' : String(l.uang_saku), uangBelumTahu: l.uang_saku === null,
     durasi: l.durasi_bulan === null ? '' : String(l.durasi_bulan), durasiBelumTahu: l.durasi_bulan === null,
     sistem_kerja: l.sistem_kerja, sistemDipilih: true,
     hari_masuk: l.hari_masuk, tanggal_follow_up: l.tanggal_follow_up, catatan: l.catatan ?? '',
   }
+}
+
+// Tanggal kirim terisi hari ini saat status jadi Dikirim atau Interview, dan kosong lagi saat status
+// pindah ke yang lain. Tanggal yang dipilih sendiri tidak pernah diubah.
+export function gantiStatus(isian, status, hariIni) {
+  const sebelum = masihMenunggu(isian)
+  const sesudah = masihMenunggu({ status })
+  if (!sebelum && sesudah && !isian.tanggal_kirim) return { ...isian, status, tanggal_kirim: hariIni, tanggalOtomatis: true }
+  if (sebelum && !sesudah && isian.tanggalOtomatis) return { ...isian, status, tanggal_kirim: null, tanggalOtomatis: false }
+  return { ...isian, status }
 }
 
 // "contoh.com/magang" dianggap "https://contoh.com/magang"

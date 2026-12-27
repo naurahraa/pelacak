@@ -19,7 +19,10 @@ export function Jendela({ judul, saatTutup, bolehTutup = true, tombolTutup = tru
   return (
     <dialog
       ref={dialog} className={`jendela ${className}`} aria-labelledby={id} {...sisa}
+      // Chrome memaksa jendela tertutup kalau Esc ditekan dua kali, jadi Esc diurus sendiri di sini
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); if (bolehTutup) saatTutup() } }}
       onCancel={(e) => { e.preventDefault(); if (bolehTutup) saatTutup() }}
+      onClose={() => { if (dialog.current && !dialog.current.open) saatTutup() }}
       onPointerDown={(e) => { if (e.target === dialog.current && bolehTutup) saatTutup() }}
     >
       <div className="jendela__isi">

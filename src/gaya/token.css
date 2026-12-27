@@ -44,6 +44,10 @@ h1 { font: var(--headline-large); text-wrap: balance; }
 .teks-kecil { font: var(--body-medium); display: block; color: var(--neutral-900); }
 .redup { color: var(--neutral-800); }
 .merek { font: var(--headline-small); color: var(--primary-600); }
+/* Area klik 44 px tanpa menggeser letak tulisannya */
+.merek--tautan { display: inline-block; margin: -6px -12px; padding: 6px 12px; border-radius: 12px; }
+.merek--tautan:hover { color: var(--primary-700); }
+.merek--tautan:focus-visible { border-radius: 12px; }
 .hanya-pembaca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .putar { animation: putar 0.9s linear infinite; }

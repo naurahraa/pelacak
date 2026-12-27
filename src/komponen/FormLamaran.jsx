@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { Trash, WifiOff } from 'lucide-react'
 import { HARI_KERJA, SISTEM_KERJA, STATUS, labelSistemKerja, labelStatus, rupiah } from '../lib/aturan.js'
-import { dataDari, isianDari, isianKosong, periksa } from '../lib/isian.js'
+import { dataDari, gantiStatus, isianDari, isianKosong, periksa } from '../lib/isian.js'
 import { useLayarKecil } from '../lib/layar.js'
 import { useData } from '../konteks/Data.jsx'
 import { AreaTeks, Centang, IsianTeks, Kolom, PilihanPil } from './Isian.jsx'
@@ -53,9 +53,9 @@ const PILIHAN_SISTEM = [...SISTEM_KERJA, { id: null, label: 'Belum tahu' }]
 
 // Dipakai untuk menambah (lamaran kosong) dan mengubah lamaran
 export function FormLamaran({ lamaran, saatTutup, saatTersimpan, saatHapus }) {
-  const { tambah, ubah } = useData()
+  const { tambah, ubah, hariIni } = useData()
   const kecil = useLayarKecil()
-  const [awal] = useState(() => (lamaran ? isianDari(lamaran) : isianKosong()))
+  const [awal] = useState(() => (lamaran ? isianDari(lamaran) : isianKosong(hariIni)))
   const [isian, setIsian] = useIsian(awal)
   const [salah, setSalah] = useState({})
   const [keadaan, setKeadaan] = useState('isi') // isi | menyimpan | gagal
@@ -68,6 +68,8 @@ export function FormLamaran({ lamaran, saatTutup, saatTersimpan, saatHapus }) {
     setIsian((i) => ({ ...i, [kolom]: nilai }))
     setSalah((s) => (s[kolom] ? { ...s, [kolom]: undefined } : s))
   }
+  const aturStatus = (status) => setIsian((i) => gantiStatus(i, status, hariIni))
+  const aturTanggalKirim = (tanggal) => setIsian((i) => ({ ...i, tanggal_kirim: tanggal, tanggalOtomatis: false }))
   const ketik = (kolom) => (e) => atur(kolom)(e.target.value)
 
   async function simpan(e) {
@@ -113,13 +115,13 @@ export function FormLamaran({ lamaran, saatTutup, saatTersimpan, saatHapus }) {
           </div>
           {kecil ? (
             <Kolom label="Status (wajib)">
-              <Dropdown rupa="isian" label="Status" pilihan={STATUS} nilai={isian.status} tampil={labelStatus(isian.status)} saatPilih={atur('status')} />
+              <Dropdown rupa="isian" label="Status" pilihan={STATUS} nilai={isian.status} tampil={labelStatus(isian.status)} saatPilih={aturStatus} />
             </Kolom>
-          ) : <PilihanPil label="Status (wajib)" pilihan={STATUS} nilai={isian.status} saatUbah={atur('status')} />}
+          ) : <PilihanPil label="Status (wajib)" pilihan={STATUS} nilai={isian.status} saatUbah={aturStatus} />}
           {kecil ? <div className="form__pembuka"><h3>Info tambahan</h3><p>Boleh diisi nanti.</p></div> : <h3>Info tambahan, boleh diisi nanti</h3>}
           <div className="form__baris">
             <IsianTeks label="Link lowongan" type="url" inputMode="url" placeholder="https://" maxLength={2000} autoComplete="off" value={isian.link} onChange={ketik('link')} salah={salah.link} />
-            <IsianTanggal label="Tanggal kirim" nilai={isian.tanggal_kirim} saatUbah={atur('tanggal_kirim')} />
+            <IsianTanggal label="Tanggal kirim" nilai={isian.tanggal_kirim} saatUbah={aturTanggalKirim} />
           </div>
           <div className="form__baris">
             <IsianAngka

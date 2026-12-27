@@ -33,7 +33,7 @@
 /* Kerangka: sidebar, top bar, isi */
 .kerangka { --mulai-isi: 256px; display: grid; grid-template: 'sidebar atas' 80px 'sidebar bar' auto 'sidebar isi' minmax(0, 1fr) / 256px minmax(0, 1fr); height: 100dvh; }
 .sidebar { grid-area: sidebar; display: flex; flex-direction: column; padding: 24px 11px 20px 12px; border-right: 1px solid var(--neutral-200); overflow-y: auto; }
-.sidebar .merek { padding: 0 12px 28px; }
+.sidebar .merek { align-self: flex-start; margin: -6px 0 22px; }
 .sidebar nav { display: grid; gap: 8px; }
 .sidebar__item { display: flex; align-items: center; gap: 12px; min-height: 48px; width: 100%; padding: 0 12px; border-radius: 12px; color: var(--neutral-900); font: var(--label-large); }
 .sidebar__item:hover { background: var(--neutral-100); }

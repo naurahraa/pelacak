@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as a from '../src/lib/aturan.js'
 import * as t from '../src/lib/tanggal.js'
-import { dataDari, isianDari, isianKosong, periksa, rapikanLink } from '../src/lib/isian.js'
+import { dataDari, gantiStatus, isianDari, isianKosong, periksa, rapikanLink } from '../src/lib/isian.js'
 import { lamaranContoh } from '../src/lib/dataContoh.js'
 
 const HARI_INI = '2026-12-26'
@@ -79,9 +79,9 @@ test('kalender mulai Senin dan memuat seluruh bulan', () => {
 })
 
 test('isian form', () => {
-  assert.deepEqual(Object.keys(periksa(isianKosong())), ['perusahaan', 'posisi'])
+  assert.deepEqual(Object.keys(periksa(isianKosong(HARI_INI))), ['perusahaan', 'posisi'])
   assert.equal(rapikanLink('contoh.com/a'), 'https://contoh.com/a')
-  const isi = { ...isianKosong(), perusahaan: ' A ', posisi: 'B' }
+  const isi = { ...isianKosong(HARI_INI), perusahaan: ' A ', posisi: 'B' }
   assert.ok(periksa({ ...isi, link: 'javascript:alert(1)' }).link)
   assert.ok(periksa({ ...isi, link: 'halo' }).link)
   assert.deepEqual(periksa({ ...isi, link: 'contoh.com' }), {})
@@ -91,4 +91,25 @@ test('isian form', () => {
   assert.equal(dataDari({ ...isi, uang_saku: '50', uangBelumTahu: true }).uang_saku, null)
   const { id, dibuat_pada, jumlah_follow_up, ...data } = rasi
   assert.deepEqual(dataDari(isianDari(rasi)), data)
+})
+
+test('tanggal kirim otomatis mengikuti status', () => {
+  const baru = isianKosong(HARI_INI)
+  assert.equal(baru.tanggal_kirim, HARI_INI)
+  assert.equal(gantiStatus(baru, 'interview', HARI_INI).tanggal_kirim, HARI_INI)
+  const disimpan = gantiStatus(baru, 'disimpan', HARI_INI)
+  assert.equal(disimpan.tanggal_kirim, null)
+  assert.equal(gantiStatus(disimpan, 'dikirim', HARI_INI).tanggal_kirim, HARI_INI)
+
+  // Lamaran yang tadinya Disimpan: cukup ganti status, jadwalnya langsung jalan
+  const awan = gantiStatus(isianDari(contoh['awan-kelima']), 'dikirim', HARI_INI)
+  assert.equal(a.tanggalFollowUp(dataDari(awan)), '2027-01-02')
+
+  // Tanggal yang dipilih sendiri tidak ikut berubah
+  const sendiri = { ...baru, tanggal_kirim: '2026-12-20', tanggalOtomatis: false }
+  for (const status of ['disimpan', 'diterima', 'interview']) assert.equal(gantiStatus(sendiri, status, HARI_INI).tanggal_kirim, '2026-12-20')
+  const lama = isianDari(rasi)
+  assert.equal(gantiStatus(gantiStatus(lama, 'diterima', HARI_INI), 'dikirim', HARI_INI).tanggal_kirim, '2026-12-16')
+  // Lamaran lama tanpa tanggal tidak diisi diam-diam
+  assert.equal(gantiStatus(isianDari({ ...rasi, tanggal_kirim: null }), 'interview', HARI_INI).tanggal_kirim, null)
 })
