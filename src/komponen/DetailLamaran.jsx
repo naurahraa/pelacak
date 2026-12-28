@@ -1,9 +1,10 @@
-import { Bookmark, CalendarX, Check, CircleCheck, CircleQuestionMark, Clock, Pencil } from 'lucide-react'
+import { Bookmark, CalendarX, Check, CircleCheck, CircleQuestionMark, Clock, MessageSquareText, Pencil } from 'lucide-react'
 import {
   hariBentrok, hariKalimat, hariRingkas, labelSistemKerja, masihMenunggu, perluFollowUp, pertanyaanHR, rupiah, sebutkan, tanggalFollowUp,
   tawarkanTidakLanjut, teksTelat,
 } from '../lib/aturan.js'
 import { useLayarKecil } from '../lib/layar.js'
+import { adaPesan } from '../lib/pesan.js'
 import { tanggalLengkap, tanggalPendek } from '../lib/tanggal.js'
 import { useData } from '../konteks/Data.jsx'
 import { Banner, ChipStatus } from './Tanda.jsx'
@@ -42,7 +43,7 @@ function BannerDetail({ lamaran: l }) {
 
 const Baris = ({ label, children }) => <div className="baris-info"><dt>{label}</dt><dd>{children}</dd></div>
 
-export function DetailLamaran({ lamaran: l, saatUbah }) {
+export function DetailLamaran({ lamaran: l, saatUbah, saatPesan }) {
   const { hariIni, terkunci, sudahFollowUp, tandaiTidakLanjut } = useData()
   const kecil = useLayarKecil()
   const perlu = perluFollowUp(l, hariIni)
@@ -80,12 +81,18 @@ export function DetailLamaran({ lamaran: l, saatUbah }) {
       </dl>
     </section>
   )
-  const tanyaHR = pertanyaan.length > 0 && (
-    <section>
-      <h2>Tanyakan ke HR</h2>
-      <ul className="pertanyaan">
-        {pertanyaan.map((p) => <li key={p}><CircleQuestionMark aria-hidden /><span>{p}</span></li>)}
-      </ul>
+  const bisaPesan = adaPesan(l)
+  const tanyaHR = (pertanyaan.length > 0 || bisaPesan) && (
+    <section className="tanya-hr">
+      <h2>{pertanyaan.length > 0 ? 'Tanyakan ke HR' : 'Hubungi HR'}</h2>
+      {pertanyaan.length > 0 ? (
+        <ul className="pertanyaan">
+          {pertanyaan.map((p) => <li key={p}><CircleQuestionMark aria-hidden /><span>{p}</span></li>)}
+        </ul>
+      ) : (
+        <p>{l.status === 'disimpan' ? 'Tanya dulu apakah lowongannya masih dibuka.' : 'Infonya sudah lengkap, tinggal tanya perkembangannya.'}</p>
+      )}
+      {bisaPesan && <Tombol jenis="muda" ikon={MessageSquareText} onClick={saatPesan}>Buat pesan</Tombol>}
     </section>
   )
   const catatan = (

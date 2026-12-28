@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { simpanNama } from '../lib/pesan.js'
 import { supabase } from '../lib/supabase.js'
 
 const KonteksSesi = createContext(null)
@@ -40,6 +41,7 @@ export function PenyediaSesi({ children }) {
   const keluar = useCallback(async () => {
     keluarSendiri.current = true
     setSengajaKeluar(true)
+    simpanNama('')
     await supabase.auth.signOut({ scope: 'local' })
     setSesi(null)
     keluarSendiri.current = false

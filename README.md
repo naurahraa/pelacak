@@ -30,4 +30,5 @@ Lalu buka alamat yang muncul, biasanya http://localhost:5173. Untuk mengetes atu
 - Kunci di `.env` adalah kunci publik yang memang dipakai di browser. Secret key dan password database tidak boleh ditaruh di sini.
 - Coba tanpa akun (`/contoh`) memakai data contoh di browser. Tidak ada yang dikirim ke Supabase.
 - Hapus akun ada di menu akun. Email, hari kuliah, dan semua lamarannya ikut terhapus.
+- Nama di Pesan ke HR hanya diingat di browser yang dipakai, dan dihapus saat keluar.
 - Lupa password memakai email bawaan Supabase, yang hanya terkirim ke anggota tim project. Supaya berlaku untuk semua orang, pasang layanan email sendiri di Supabase.

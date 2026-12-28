@@ -4,6 +4,7 @@ import * as a from '../src/lib/aturan.js'
 import * as t from '../src/lib/tanggal.js'
 import { dataDari, gantiStatus, isianDari, isianKosong, periksa, rapikanLink } from '../src/lib/isian.js'
 import { bacaLinkEmail } from '../src/lib/linkEmail.js'
+import { adaPesan, buatPesan, gantiNama } from '../src/lib/pesan.js'
 import { lamaranContoh } from '../src/lib/dataContoh.js'
 
 const HARI_INI = '2026-12-26'
@@ -129,4 +130,31 @@ test('tanggal kirim otomatis mengikuti status', () => {
   assert.equal(gantiStatus(gantiStatus(lama, 'diterima', HARI_INI), 'dikirim', HARI_INI).tanggal_kirim, '2026-12-16')
   // Lamaran lama tanpa tanggal tidak diisi diam-diam
   assert.equal(gantiStatus(isianDari({ ...rasi, tanggal_kirim: null }), 'interview', HARI_INI).tanggal_kirim, null)
+})
+
+test('pesan ke HR mengikuti status dan info yang belum jelas', () => {
+  const [rasi, ombak, , satu, awan] = lamaranContoh('2026-12-26')
+  assert.equal(buatPesan(rasi, 'Naya'), [
+    'Halo Kak, saya Naya. Saya melamar posisi UI/UX Designer Intern di Rasi Lentera pada 16 Desember 2026 dan ingin menanyakan perkembangannya.',
+    'Saya juga ingin bertanya beberapa hal:\n1. Berapa uang saku per bulannya?\n2. Berapa bulan durasi magangnya?',
+    'Terima kasih, Kak.',
+  ].join('\n\n'))
+  assert.equal(buatPesan(ombak, 'Naya'), 'Halo Kak, saya Naya. Saya sedang mengikuti seleksi posisi Product Design Intern di Ombak Kertas dan ingin menanyakan kelanjutannya.\n\nTerima kasih, Kak.')
+  assert.match(buatPesan(satu, 'Naya'), /3\. Apakah kerjanya on-site, hybrid, atau remote\?/)
+  assert.match(buatPesan(awan, 'Naya'), /^Halo Kak, saya Naya\. Saya tertarik melamar .*\n\nSebelum mendaftar, saya ingin bertanya beberapa hal:\n1\. Apakah lowongannya masih dibuka\?\n2\. Berapa uang saku per bulannya\?/)
+  assert.match(buatPesan({ ...rasi, durasi_bulan: 3, tanggal_kirim: null }, 'Naya'), /di Rasi Lentera dan ingin menanyakan perkembangannya\.\n\nSaya juga ingin bertanya, berapa uang saku per bulannya\?/)
+  assert.match(buatPesan({ ...rasi, status: 'diterima' }, 'Naya'), /Terima kasih sudah menerima saya untuk posisi .*\n\nSebelum mulai, saya ingin bertanya beberapa hal:/)
+  assert.equal(adaPesan({ ...rasi, status: 'tidak_lanjut' }), false)
+  assert.equal(adaPesan({ ...ombak, status: 'diterima' }), false)
+  assert.equal(adaPesan({ ...rasi, status: 'diterima' }), true)
+})
+
+test('mengganti nama tidak menghapus perubahan di pesan', () => {
+  const [rasi] = lamaranContoh('2026-12-26')
+  let pesan = buatPesan(rasi, '')
+  assert.match(pesan, /saya \[nama\]\./)
+  let lama = ''
+  for (const baru of ['a', 'al', 'al $& a', '', 'Naya']) { pesan = gantiNama(pesan, lama, baru); lama = baru }
+  assert.equal(pesan, buatPesan(rasi, 'Naya'))
+  assert.equal(gantiNama(`${pesan} Salam.`, 'Naya', 'Rani'), `${buatPesan(rasi, 'Rani')} Salam.`)
 })

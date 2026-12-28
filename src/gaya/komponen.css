@@ -165,6 +165,10 @@ button.menu__item:focus-visible { border-radius: 12px; }
 .jendela .banner__judul { color: var(--primary-950); }
 .jendela--hari form { display: grid; gap: 20px; }
 .jendela footer { display: flex; justify-content: flex-end; gap: 8px; }
+.jendela--pesan { width: 560px; }
+.jendela--pesan form { display: grid; gap: 20px; min-height: 0; overflow-y: auto; margin: -4px; padding: 4px; }
+/* Tinggi kolomnya mengikuti isi pesan, supaya kelihatan semua sebelum disalin */
+.jendela--pesan .isian--area { min-height: 264px; max-height: 48dvh; field-sizing: content; }
 .jendela--hapus { width: 480px; }
 .jendela--hapus .jendela__isi { padding: 32px; gap: 16px; }
 .jendela--hapus .jendela__kepala { min-height: 0; }

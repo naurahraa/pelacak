@@ -20,7 +20,7 @@ const JUDUL_KOSONG = {
 export function Lamaran() {
   const { keadaan, lamaran, terhapus, jalur, muat } = useData()
   const kecil = useLayarKecil()
-  const { tambah, ubah } = useOutletContext()
+  const { tambah, ubah, pesan } = useOutletContext()
   const { id } = useParams()
   const [cari] = useSearchParams()
   const pindah = useNavigate()
@@ -71,7 +71,7 @@ export function Lamaran() {
     )
   }
 
-  const detail = keadaan === 'memuat' ? <SkeletonDetail /> : keadaan === 'siap' && terpilih && <DetailLamaran lamaran={terpilih} saatUbah={() => ubah(terpilih)} />
+  const detail = keadaan === 'memuat' ? <SkeletonDetail /> : keadaan === 'siap' && terpilih && <DetailLamaran lamaran={terpilih} saatUbah={() => ubah(terpilih)} saatPesan={() => pesan(terpilih)} />
 
   if (kecil && id && keadaan !== 'gagal') {
     return (

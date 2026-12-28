@@ -118,6 +118,8 @@
 .baris-info a { color: var(--primary-700); text-decoration: underline; text-underline-offset: 2px; }
 .baris-info a:hover { color: var(--primary-800); }
 .pertanyaan { display: grid; gap: 4px; }
+.tanya-hr > p { color: var(--neutral-900); }
+.tanya-hr > .tombol { margin-top: 12px; }
 .pertanyaan li { display: flex; gap: 12px; padding: 8px 0; }
 .pertanyaan svg { color: var(--neutral-800); }
 .catatan { margin-top: 4px; color: var(--neutral-900); white-space: pre-line; overflow-wrap: anywhere; }

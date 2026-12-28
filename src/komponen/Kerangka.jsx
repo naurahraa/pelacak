@@ -6,6 +6,7 @@ import { useLayarKecil } from '../lib/layar.js'
 import { useData } from '../konteks/Data.jsx'
 import { TempatPesan, usePesan } from '../konteks/Pesan.jsx'
 import { FormLamaran } from './FormLamaran.jsx'
+import { JendelaPesan } from './JendelaPesan.jsx'
 import { JendelaHariKuliah, KonfirmasiHapus, KonfirmasiHapusAkun } from './JendelaKecil.jsx'
 import { Melayang } from './Melayang.jsx'
 import { Tombol, TombolIkon } from './Tombol.jsx'
@@ -168,7 +169,7 @@ export function Kerangka({ email, saatKeluar, saatAkunTerhapus }) {
   const tutup = useCallback(() => pindah(-1), [pindah])
   const buka = useMemo(() => {
     const ke = (jendela, id) => () => pindah(alamat, { state: { jendela, id } })
-    return { tambah: ke('tambah'), hariKuliah: ke('hari'), hapusAkun: ke('hapus-akun'), ubah: (l) => ke('ubah', l.id)() }
+    return { tambah: ke('tambah'), hariKuliah: ke('hari'), hapusAkun: ke('hapus-akun'), ubah: (l) => ke('ubah', l.id)(), pesan: (l) => ke('pesan', l.id)() }
   }, [pindah, alamat])
 
   useIngatGulungan()
@@ -205,6 +206,7 @@ export function Kerangka({ email, saatKeluar, saatAkunTerhapus }) {
         />
       )}
       {jendela === 'hapus' && pilihan && <KonfirmasiHapus lamaran={pilihan} saatTutup={tutup} saatTerhapus={saatTerhapus} />}
+      {jendela === 'pesan' && pilihan && <JendelaPesan lamaran={pilihan} saatTutup={tutup} />}
       {jendela === 'hari' && <JendelaHariKuliah saatTutup={tutup} />}
       {jendela === 'hapus-akun' && !contoh && <KonfirmasiHapusAkun email={email} saatTutup={tutup} saatTerhapus={saatAkunTerhapus} />}
     </div>

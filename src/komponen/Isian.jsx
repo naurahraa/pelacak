@@ -39,11 +39,11 @@ export function IsianPassword(props) {
   )
 }
 
-export function AreaTeks({ label, ...sisa }) {
+export function AreaTeks({ label, keterangan, className, ...sisa }) {
   const id = useId()
   return (
-    <Kolom label={label} untuk={id}>
-      <textarea id={id} className="isian isian--area" {...sisa} />
+    <Kolom label={label} keterangan={keterangan} untuk={id} idKeterangan={`${id}-k`} className={className}>
+      <textarea id={id} className="isian isian--area" aria-describedby={keterangan ? `${id}-k` : undefined} {...sisa} />
     </Kolom>
   )
 }

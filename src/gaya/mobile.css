@@ -68,7 +68,9 @@ html:has(dialog[open]), html:has(.menu-mobile) { overflow: hidden; }
   .jendela { max-width: min(440px, calc(100vw - 40px)); }
   .jendela__isi { padding: 16px 20px 20px; gap: 8px; }
   .jendela__kepala h2 { font: var(--headline-small); }
-  .jendela--hari form { gap: 16px; }
+  .jendela--hari form, .jendela--pesan form { gap: 16px; }
+  .jendela--pesan .isian--area { min-height: 240px; }
+  .tanya-hr > .tombol { width: 100%; }
   .jendela footer .tombol { flex: 1; }
   .jendela--hapus .jendela__isi { padding: 24px 20px 20px; }
 
