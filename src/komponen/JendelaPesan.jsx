@@ -17,6 +17,7 @@ export function JendelaPesan({ lamaran, saatTutup }) {
   const [salah, setSalah] = useState('')
   const [gagal, setGagal] = useState(false)
   const form = useRef(null)
+  const menyalin = useRef(false)
 
   function ubahNama(e) {
     const baru = e.target.value
@@ -27,19 +28,22 @@ export function JendelaPesan({ lamaran, saatTutup }) {
 
   async function salin(e) {
     e.preventDefault()
+    if (menyalin.current) return
     if (pesan.includes(TANDA_NAMA)) {
       setSalah('Isi namamu dulu, biar pesannya siap dikirim.')
       form.current.querySelector('input').focus()
       return
     }
+    menyalin.current = true
     try {
       await navigator.clipboard.writeText(pesan)
       if (!contoh) simpanNama(nama.trim())
-      saatTutup()
+      if (form.current) saatTutup() // kosong kalau jendelanya sudah ditutup selagi menyalin
       tampilkan('Pesan disalin, tinggal ditempel')
     } catch {
+      menyalin.current = false
       setGagal(true)
-      form.current.querySelector('textarea').select()
+      form.current?.querySelector('textarea').select()
     }
   }
 

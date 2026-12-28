@@ -154,6 +154,23 @@ function useIngatGulungan() {
   }, [key, pathname, jenis])
 }
 
+// Menutup jendela berarti mundur satu langkah. Browser baru mundur sesaat setelah diminta, jadi ketukan dobel
+// diabaikan selama masih mundur, atau kalau sudah mundur tapi layarnya belum berganti.
+// Tanpa ini, ketukan dobel mundur dua langkah dan keluar dari detail lamaran.
+function useMundurSekali() {
+  const pindah = useNavigate()
+  const { key } = useLocation()
+  const sedangMundur = useRef(false)
+  const yangTampil = useRef('')
+  useLayoutEffect(() => { yangTampil.current = JSON.stringify(history.state) }, [key])
+  return useCallback(() => {
+    if (sedangMundur.current || JSON.stringify(history.state) !== yangTampil.current) return
+    sedangMundur.current = true
+    window.addEventListener('popstate', () => { sedangMundur.current = false }, { once: true })
+    pindah(-1)
+  }, [pindah])
+}
+
 // Kerangka halaman setelah masuk: navigasi, isi, dan jendela form.
 // Jendela yang terbuka dicatat di riwayat browser, jadi tombol kembali menutup jendelanya dulu.
 export function Kerangka({ email, saatKeluar, saatAkunTerhapus }) {
@@ -166,7 +183,7 @@ export function Kerangka({ email, saatKeluar, saatAkunTerhapus }) {
   const pilihan = lamaran.find((l) => l.id === state?.id)
   const alamat = pathname + search
 
-  const tutup = useCallback(() => pindah(-1), [pindah])
+  const tutup = useMundurSekali()
   const buka = useMemo(() => {
     const ke = (jendela, id) => () => pindah(alamat, { state: { jendela, id } })
     return { tambah: ke('tambah'), hariKuliah: ke('hari'), hapusAkun: ke('hapus-akun'), ubah: (l) => ke('ubah', l.id)(), pesan: (l) => ke('pesan', l.id)() }
